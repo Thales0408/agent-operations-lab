@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Event Ledger | Demo local</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#0b1525;color:#f1f6ff;font:16px/1.6 system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:clamp(1rem,5vw,4rem)}small{color:#95ead1;letter-spacing:.12em}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.05;margin:.5rem 0 1rem}p{color:#cfddf1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem;margin:1rem 0}.action{padding:.7rem;background:#1d3150;border:1px solid #7192bc;border-radius:.5rem;color:inherit;font:inherit;text-align:left;cursor:pointer}.action:focus-visible{outline:3px solid #ffd3a8}pre{background:#14243a;border:1px solid #355376;border-radius:.6rem;padding:1rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}footer{color:#cfddf1;font-size:.95rem}
+</style></head><body><main><small>DEMONSTRAÇÃO LOCAL · DADOS FICTÍCIOS</small><h1>Um evento. Um registro.</h1><p>Envie duas vezes a mesma conclusão fictícia. A API preserva o primeiro registro, mesmo se a confirmação tiver se perdido.</p>
+<div class="grid"><button class="action" data-action="invalid">1. Evento inválido</button><button class="action" data-action="create">2. Gravar</button><button class="action" data-action="replay">3. Repetir</button><button class="action" data-action="conflict">4. Conflitar</button><button class="action" data-action="read">5. Consultar original</button></div>
+<pre id="output" aria-live="polite">Aguardando uma ação.</pre><footer>Toda requisição vai apenas à API local. Recarregar a página inicia outro cenário fictício; não apaga registros já gravados. Nenhuma referência é verificada por serviços externos.</footer>
+</main><script>
+const output=document.querySelector('#output'), controls=[...document.querySelectorAll('[data-action]')];
+const id='demo-'+crypto.randomUUID();
+const event={id,type:'publication.completed',payload:{reference:'SYNTH-001'}};
+const messages={200:'Registro existente',201:'Primeiro registro gravado',400:'Evento inválido, nenhuma gravação',404:'Ainda não há registro neste cenário',409:'Conteúdo diferente para o mesmo ID'};
+async function simulate(action){
+  controls.forEach(x=>{x.disabled=true});
+  try {
+    const body=action==='invalid'?{id,type:event.type}:action==='conflict'?{...event,payload:{reference:'SYNTH-999'}}:event;
+    const response=action==='read'?await fetch('/events/'+id):await fetch('/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    output.textContent='HTTP '+response.status+' · '+(messages[response.status]||'Resposta da API')+'\n\n'+JSON.stringify(await response.json(),null,2);
+  }catch(e){output.textContent='Não foi possível consultar a API local.'}
+  finally{controls.forEach(x=>{x.disabled=false})}
+}
+controls.forEach(b=>b.addEventListener('click',()=>simulate(b.dataset.action)));
+</script></body></html>

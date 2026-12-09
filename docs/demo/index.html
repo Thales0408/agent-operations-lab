@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Agentes e evidências / Agent operations lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1729;--card:#17283e;--hi:#65e3be;--line:#56708e;--soft:#ceddf2}*{box-sizing:border-box}
+body{background:var(--bg);color:#f5f8ff;margin:0;font:16px/1.55 system-ui,sans-serif}main{max-width:62rem;padding:clamp(1.1rem,5vw,3.5rem);margin:auto}
+header{border-bottom:1px solid var(--line);padding-bottom:1.2rem}small,strong{color:var(--hi)}h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.07;margin:.4rem 0}p{color:var(--soft)}
+.buttons,.cards{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+button{padding:.65rem;border:1px solid var(--line);border-radius:.5rem;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
+button[aria-pressed=true]{color:var(--bg);background:var(--hi);border-color:var(--hi)}button:focus-visible{outline:3px solid #ffcf9b;outline-offset:2px}
+article,pre{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:1rem}article h3{margin:0 0 .25rem}
+pre{overflow-wrap:anywhere;white-space:pre-wrap;color:var(--soft)}footer{border-top:1px solid var(--line);margin-top:1.5rem;font-size:.9rem}
+</style></head><body><main><header><small id="badge">PORTFÓLIO · EXECUÇÃO REGISTRADA</small>
+<button type="button" id="language" aria-label="Read in English" style="float:right">English</button>
+<h1 id="heading">O agente já pode avançar?</h1><p id="lead"></p></header>
+<section><h2 id="casesTitle"></h2><div class="buttons" id="cases"></div></section>
+<section aria-live="polite"><h2 id="resultTitle"></h2><div class="cards" id="cards"></div><pre id="json"></pre></section>
+<footer id="foot"></footer></main>
+<script id="trace" type="application/json">{
+  "source": "Recorded integration run using synthetic fixtures and MCP stdio",
+  "cases": [
+    {
+      "case": "missing",
+      "ledger": {
+        "event_id": "demo-absent",
+        "state": "not_found",
+        "event_type": null,
+        "evidence_reference": null
+      },
+      "gate": {
+        "delivery": "blocked",
+        "independent_copy": "ready",
+        "reason": "event_absent"
+      }
+    },
+    {
+      "case": "approval",
+      "ledger": {
+        "event_id": "demo-approved",
+        "state": "recorded",
+        "event_type": "publication.approved",
+        "evidence_reference": "SYNTH-APPROVAL"
+      },
+      "gate": {
+        "delivery": "blocked",
+        "independent_copy": "ready",
+        "reason": "not_a_completion"
+      }
+    },
+    {
+      "case": "no_reference",
+      "ledger": {
+        "event_id": "demo-no-reference",
+        "state": "recorded",
+        "event_type": "publication.completed",
+        "evidence_reference": null
+      },
+      "gate": {
+        "delivery": "blocked",
+        "independent_copy": "ready",
+        "reason": "reference_missing"
+      }
+    },
+    {
+      "case": "complete",
+      "ledger": {
+        "event_id": "demo-completed",
+        "state": "recorded",
+        "event_type": "publication.completed",
+        "evidence_reference": "SYNTH-PUBLISH"
+      },
+      "gate": {
+        "delivery": "ready",
+        "independent_copy": "ready",
+        "reason": "recorded_completion_reference"
+      }
+    }
+  ]
+}</script>
+<script>
+const trace=JSON.parse(document.querySelector('#trace').textContent);
+const ui={
+pt:{badge:'PORTFÓLIO · EXECUÇÃO REGISTRADA',heading:'O agente já pode avançar?',lead:'Navegue por quatro resultados de um teste real: Event Ledger (SQLite) → MCP somente leitura → decisão de passagem de tarefa.',casesTitle:'Selecione um cenário',resultTitle:'O que o próximo agente pode fazer?',case:['Sem registro','Aprovado, não concluído','Conclusão sem referência','Conclusão com referência'],delivery:'Tarefa dependente: entrega',copy:'Tarefa independente: texto',ready:'Pode avançar',blocked:'Deve esperar',reason:{event_absent:'O evento ainda não existe.',not_a_completion:'Aprovação não é conclusão.',reference_missing:'A conclusão não tem referência fictícia.',recorded_completion_reference:'Conclusão e referência foram registradas.'},foot:'Reprodução estática de uma execução real com dados fictícios. Nenhuma chamada acontece nesta página. Uma referência registrada não autentica a evidência. Este não é o código comercial.',lang:'English'},
+en:{badge:'PORTFOLIO · RECORDED EXECUTION',heading:'Can the agent move on?',lead:'Explore four cases from a real test: Event Ledger (SQLite) → read-only MCP → handoff decision.',casesTitle:'Choose a case',resultTitle:'What can the next agent do?',case:['No record','Approved, not completed','Completion without reference','Completion with reference'],delivery:'Dependent task: delivery',copy:'Independent task: copy',ready:'Ready',blocked:'Blocked',reason:{event_absent:'The event does not exist yet.',not_a_completion:'Approval is not completion.',reference_missing:'The completion has no synthetic reference.',recorded_completion_reference:'Completion and a reference were recorded.'},foot:'Static playback of a real synthetic run. This page makes no requests. A recorded reference does not authenticate evidence. It does not use commercial source code.',lang:'Português'}};
+let lang='pt',selected=0;
+function el(id){return document.getElementById(id)}
+function card(title,status,reason){const e=document.createElement('article'),h=document.createElement('h3'),s=document.createElement('strong'),p=document.createElement('p');h.textContent=title;s.textContent=status;p.textContent=reason||'';e.append(h,s,p);return e}
+function show(index){selected=index;const t=ui[lang], c=trace.cases[index];const buttons=[...el('cases').children];buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));el('cards').replaceChildren(card(t.delivery,t[c.gate.delivery],t.reason[c.gate.reason]),card(t.copy,t.ready));el('json').textContent=JSON.stringify(c.ledger,null,2);}
+function render(){const t=ui[lang];document.documentElement.lang=lang==='pt'?'pt-BR':'en';for(const key of ['badge','heading','lead','casesTitle','resultTitle','foot'])el(key).textContent=t[key];el('language').textContent=t.lang;el('language').setAttribute('aria-label',t.lang);el('cases').replaceChildren(...t.case.map((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.addEventListener('click',()=>show(i));return b}));show(selected);}
+el('language').addEventListener('click',()=>{lang=lang==='pt'?'en':'pt';render()});render();
+</script></body></html>

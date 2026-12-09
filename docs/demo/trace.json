@@ -1,0 +1,61 @@
+{
+  "source": "Recorded integration run using synthetic fixtures and MCP stdio",
+  "cases": [
+    {
+      "case": "missing",
+      "ledger": {
+        "event_id": "demo-absent",
+        "state": "not_found",
+        "event_type": null,
+        "evidence_reference": null
+      },
+      "gate": {
+        "delivery": "blocked",
+        "independent_copy": "ready",
+        "reason": "event_absent"
+      }
+    },
+    {
+      "case": "approval",
+      "ledger": {
+        "event_id": "demo-approved",
+        "state": "recorded",
+        "event_type": "publication.approved",
+        "evidence_reference": "SYNTH-APPROVAL"
+      },
+      "gate": {
+        "delivery": "blocked",
+        "independent_copy": "ready",
+        "reason": "not_a_completion"
+      }
+    },
+    {
+      "case": "no_reference",
+      "ledger": {
+        "event_id": "demo-no-reference",
+        "state": "recorded",
+        "event_type": "publication.completed",
+        "evidence_reference": null
+      },
+      "gate": {
+        "delivery": "blocked",
+        "independent_copy": "ready",
+        "reason": "reference_missing"
+      }
+    },
+    {
+      "case": "complete",
+      "ledger": {
+        "event_id": "demo-completed",
+        "state": "recorded",
+        "event_type": "publication.completed",
+        "evidence_reference": "SYNTH-PUBLISH"
+      },
+      "gate": {
+        "delivery": "ready",
+        "independent_copy": "ready",
+        "reason": "recorded_completion_reference"
+      }
+    }
+  ]
+}
