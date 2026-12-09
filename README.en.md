@@ -24,6 +24,6 @@ docker build -t agent-operation-lab:local .
 docker run --rm --network none agent-operation-lab:local python scripts/trace_demo.py
 bash scripts/docker_smoke.sh agent-operation-lab:local
 ```
-The CI workflow runs a Python matrix plus real container build/integration/volume tests **when an authorized runner is available**. This release candidate was tested locally; YAML and shell syntax were validated, but Docker and hosted Actions were not executed. Do not expose this unauthenticated write API to the internet.
+GitHub Actions runs the Python 3.11–3.13 matrix and builds and tests the Docker image, including database persistence after container recreation. Do not expose this unauthenticated write API to the internet.
 
 No open-source license is granted for this version. Synthetic data only; AI-assisted portfolio work, not a production deployment. Only the static demo is hosted; the API is local.
