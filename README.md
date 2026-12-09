@@ -1,6 +1,6 @@
 # Agent Operations Lab
 
-[English](README.en.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Entrevistas](docs/INTERVIEW.md) · [Demo estática](docs/demo/index.html)
+[English](README.en.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Entrevistas](docs/INTERVIEW.md) · [Demo pública](https://thales0408.github.io/agent-operations-lab/) · [Testes no GitHub Actions](https://github.com/Thales0408/agent-operations-lab/actions/workflows/ci.yml)
 
 Laboratório independente de portfólio de **Thales Dias**: um produtor fictício envia um evento HTTP; a Event Ledger o valida e persiste em SQLite; uma ferramenta MCP oferece leitura mínima; o gate didático decide se a tarefa dependente fica elegível. **Aprovação não é conclusão; referência registrada não é autenticidade comprovada.** O gate é uma implementação independente, não a edição comercial do Agent Handoff Gate.
 
@@ -25,7 +25,7 @@ docker build -t agent-operation-lab:local .
 docker run --rm --network none agent-operation-lab:local python scripts/trace_demo.py
 bash scripts/docker_smoke.sh agent-operation-lab:local
 ```
-O script cria e limpa um volume de teste próprio e verifica que a linha persiste após repetir a criação do container. O workflow tem matriz Python e job Docker. **Nesta entrega: testes locais executados, workflow analisado como YAML e script validado sintaticamente; Docker e execução remota do Actions ainda não rodaram.** Não publicar a API gravável nem apontar a demo para serviços reais.
+O script cria e limpa um volume de teste próprio e verifica que a linha persiste após repetir a criação do container. O workflow tem matriz Python e job Docker. O GitHub Actions executa a matriz Python 3.11–3.13 e valida HTTP, MCP e persistência após recriar o container. Não publicar a API gravável nem apontar a demo para serviços reais.
 
 ### Estrutura e licença
-Código e teste na raiz; `docs/demo` pode ser hospedado separadamente, pois é estático; `docs` contém explicações e limites. A mídia revisada está em `media`. O código pode ser visualizado neste repositório; nenhuma licença open source foi concedida nesta versão. Projeto desenvolvido com assistência de IA; não é evidência de experiência em produção.
+Código e teste na raiz; `docs/demo` pode ser hospedado separadamente, pois é estático; `docs` contém explicações e limites. O código pode ser visualizado neste repositório; nenhuma licença open source foi concedida nesta versão. Projeto desenvolvido com assistência de IA; não é evidência de experiência em produção.

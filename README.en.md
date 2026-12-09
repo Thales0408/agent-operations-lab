@@ -1,6 +1,6 @@
 # Agent Operations Lab
 
-[Português](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Interview notes](docs/INTERVIEW.md) · [Static demo](docs/demo/index.html)
+[Português](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Interview notes](docs/INTERVIEW.md) · [Public demo](https://thales0408.github.io/agent-operations-lab/) · [GitHub Actions](https://github.com/Thales0408/agent-operations-lab/actions/workflows/ci.yml)
 
 A standalone portfolio lab by **Thales Dias**: a synthetic producer submits an HTTP event; Event Ledger validates and persists it in SQLite; a read-only MCP tool exposes minimal status; an independent teaching gate evaluates whether the downstream task can proceed. Approval is not completion, and a recorded reference is not proof of authenticity. This is not the commercial Agent Handoff Gate implementation.
 
@@ -26,4 +26,4 @@ bash scripts/docker_smoke.sh agent-operation-lab:local
 ```
 The CI workflow runs a Python matrix plus real container build/integration/volume tests **when an authorized runner is available**. This release candidate was tested locally; YAML and shell syntax were validated, but Docker and hosted Actions were not executed. Do not expose this unauthenticated write API to the internet.
 
-No open-source license is granted for this version. Synthetic data only; AI-assisted portfolio work, not a production deployment. Static demo and reviewed media can be released separately after authorization.
+No open-source license is granted for this version. Synthetic data only; AI-assisted portfolio work, not a production deployment. Only the static demo is hosted; the API is local.
