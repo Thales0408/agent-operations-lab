@@ -81,3 +81,28 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
                     status = await query(session, "demo-offline")
                     self.assertEqual(status.state, "unavailable")
                     self.assertEqual(evaluate(status)["reason"], "ledger_unavailable")
+
+    async def test_replayed_completion_preserves_the_handoff_evidence(self):
+        identifier = "demo-handoff-replay"
+        payload = {"reference": "SYNTH-ORIGINAL"}
+        self.assertEqual(seed(self.port, identifier, "publication.completed", payload), 201)
+
+        async with stdio_client(server_params(self.port)) as (reader, writer):
+            async with ClientSession(reader, writer) as session:
+                await session.initialize()
+                original = await query(session, identifier)
+                self.assertEqual(original.evidence_reference, "SYNTH-ORIGINAL")
+                self.assertEqual(evaluate(original)["delivery"], "ready")
+
+                self.assertEqual(seed(self.port, identifier, "publication.completed", payload), 200)
+                self.assertEqual(await query(session, identifier), original)
+
+                conflict = {"reference": "SYNTH-CONFLICT"}
+                self.assertEqual(seed(self.port, identifier, "publication.completed", conflict), 409)
+                preserved = await query(session, identifier)
+                self.assertEqual(preserved, original)
+                self.assertEqual(evaluate(preserved)["delivery"], "ready")
+
+        with sqlite3.connect(self.db) as db:
+            count = db.execute("SELECT count(*) FROM events").fetchone()[0]
+            self.assertEqual(count, 1)
